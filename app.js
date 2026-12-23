@@ -2033,48 +2033,30 @@
 
   function applyGarminSyncPayload(rawText) {
     if (!rawText || typeof rawText !== "string") return { ok: false, reason: "empty" };
-    let text = rawText.trim();
+    const text = rawText.trim();
     if (!text) return { ok: false, reason: "empty" };
 
-    // Strip URL prefix or #garmin-sync / garmin: prefix if present
-    if (text.includes("#")) text = text.split("#").slice(1).join("#");
-    text = text.replace(/^garmin-sync[&?]?/i, "").replace(/^garmin:/i, "");
+    // Flexible regex extractor: matches "steps=575", "steps = 575", "sum: steps = 575 Garmin: steps = 575", URL hashes, etc.
+    const extractField = (pattern) => {
+      const m = text.match(pattern);
+      return m ? parseNumericValue(m[1]) : null;
+    };
 
-    // Support plain step count OR any short Apple Intelligence output without "=" (e.g. "4520", "4,520 count", "Steps: 8,420")
-    if (!text.includes("=")) {
+    let steps = extractField(/steps?\s*[:=]\s*([\d,]+(?:\.\d+)?)/i);
+    const rhr = extractField(/(?:rhr|resting[\s_-]*hr|resting[\s_-]*heart[\s_-]*rate)\s*[:=]\s*([\d,]+(?:\.\d+)?)/i);
+    const sleep = extractField(/(?:sleep(?:[\s_-]*(?:hours?|hrs?))?)\s*[:=]\s*([\d,]+(?:\.\d+)?)/i);
+    const walk = extractField(/(?:walk|cardio|duration|minutes?)\s*[:=]\s*([\d,]+(?:\.\d+)?)/i);
+    const avgHr = extractField(/(?:avg[\s_-]*hr|\bhr)\s*[:=]\s*([\d,]+(?:\.\d+)?)/i);
+    const cals = extractField(/(?:cals?|calories)\s*[:=]\s*([\d,]+(?:\.\d+)?)/i);
+    const weight = extractField(/(?:weight)\s*[:=]\s*([\d,]+(?:\.\d+)?)/i);
+
+    // Fallback: if no labeled fields matched, treat a standalone number as Steps
+    if (steps === null && rhr === null && sleep === null && walk === null && weight === null) {
       const num = parseNumericValue(text);
       if (num !== null && num > 0 && num <= 150000) {
-        const plainSteps = Math.round(num);
-        const log = getDayLog();
-        log.steps = plainSteps;
-        log.garminSyncedAt = new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
-        saveState();
-        renderAll();
-        return { ok: true, summary: [`${plainSteps.toLocaleString()} steps`] };
+        steps = num;
       }
-      return { ok: false, reason: "no_number", raw: text.slice(0, 40) };
     }
-
-    // Split by &, newline, or semicolon
-    const pairs = text.split(/[&\n;]+/);
-    const data = {};
-    pairs.forEach((p) => {
-      const idx = p.indexOf("=");
-      if (idx === -1) return;
-      const k = decodeURIComponent(p.slice(0, idx)).trim().toLowerCase();
-      const v = decodeURIComponent(p.slice(idx + 1)).trim();
-      if (k && v && !/^[A-Z_]+$/.test(v)) {
-        data[k] = v;
-      }
-    });
-
-    const steps = parseNumericValue(data.steps);
-    const rhr = parseNumericValue(data.rhr || data.restinghr || data.resting_hr);
-    const sleep = parseNumericValue(data.sleep || data.sleephours || data.sleep_hrs);
-    const walk = parseNumericValue(data.walk || data.cardio || data.minutes || data.duration);
-    const avgHr = parseNumericValue(data.hr || data.avghr || data.avg_hr);
-    const cals = parseNumericValue(data.cals || data.calories);
-    const weight = parseNumericValue(data.weight);
 
     const summary = [];
     const log = getDayLog();
