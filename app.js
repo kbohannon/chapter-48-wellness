@@ -2054,7 +2054,28 @@
 
     let steps = extractField(/steps?\s*[:=]\s*([\d,]+(?:\.\d+)?)/i);
     const rhr = extractField(/(?:rhr|resting[\s_-]*hr|resting[\s_-]*heart[\s_-]*rate)\s*[:=]\s*([\d,]+(?:\.\d+)?)/i);
-    const sleep = extractField(/(?:sleep(?:[\s_-]*(?:hours?|hrs?))?)\s*[:=]\s*([\d,]+(?:\.\d+)?)/i);
+
+    // Flexible sleep parser: handles "7.5", "7:30", "7 hr 30 min", minutes (450), or Apple Shortcuts seconds (27000)
+    let sleep = null;
+    const sleepChunk = text.match(/sleep(?:[\s_-]*(?:hours?|hrs?))?\s*[:=]\s*([^\n&;]+)/i);
+    if (sleepChunk) {
+      const sv = sleepChunk[1].trim();
+      const hm = sv.match(/^(\d{1,2})\s*:\s*(\d{2})/);
+      const hWords = sv.match(/^(\d{1,2})\s*(?:h|hr|hrs|hour|hours)\s*(\d{1,2})\s*(?:m|min|mins)/i);
+      if (hm) {
+        sleep = Math.round((parseInt(hm[1], 10) + parseInt(hm[2], 10) / 60) * 10) / 10;
+      } else if (hWords) {
+        sleep = Math.round((parseInt(hWords[1], 10) + parseInt(hWords[2], 10) / 60) * 10) / 10;
+      } else {
+        const rawSleep = parseNumericValue(sv);
+        if (rawSleep !== null && rawSleep > 0) {
+          if (rawSleep <= 24) sleep = Math.round(rawSleep * 10) / 10;
+          else if (rawSleep <= 1440) sleep = Math.round((rawSleep / 60) * 10) / 10; // minutes -> hours
+          else if (rawSleep <= 86400) sleep = Math.round((rawSleep / 3600) * 10) / 10; // seconds -> hours
+        }
+      }
+    }
+
     const walk = extractField(/(?:walk|cardio|duration|minutes?)\s*[:=]\s*([\d,]+(?:\.\d+)?)/i);
     const avgHr = extractField(/(?:avg[\s_-]*hr|\bhr)\s*[:=]\s*([\d,]+(?:\.\d+)?)/i);
     const cals = extractField(/(?:active[\s_-]*(?:energy|calories)|calories[\s_-]*burned|burned|cals?|calories|kcal)\s*[:=]\s*([\d,]+(?:\.\d+)?)/i);
@@ -2083,11 +2104,9 @@
       log.restingHr = Math.round(rhr);
       summary.push(`RHR ${log.restingHr} bpm`);
     }
-    if (sleep !== null && sleep > 0 && sleep <= 1440) {
-      // Handle if Apple Shortcuts passes minutes (>24) vs hours
-      const hrs = sleep > 24 ? Math.round((sleep / 60) * 10) / 10 : Math.round(sleep * 10) / 10;
-      log.sleepHours = hrs;
-      summary.push(`${hrs}h sleep`);
+    if (sleep !== null && sleep > 0 && sleep <= 24) {
+      log.sleepHours = sleep;
+      summary.push(`${sleep}h sleep`);
     }
     if (walk !== null && walk > 0) {
       const mins = Math.round(walk);
