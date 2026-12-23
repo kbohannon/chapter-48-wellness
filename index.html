@@ -126,6 +126,22 @@
           <!-- Daily 4 Rings -->
           <div class="grid-4" id="today-rings"></div>
 
+          <!-- Compact Garmin Watch / Apple Health Sync Bar -->
+          <div class="card" style="padding:14px 18px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+              <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+                <span class="badge badge-sage">⌚ Garmin Watch</span>
+                <span style="font-size:0.85rem;color:var(--text-muted);" id="today-garmin-summary">
+                  Sync steps, sleep &amp; resting HR from your iPhone Shortcut
+                </span>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button class="btn btn-primary btn-sm" id="today-garmin-paste-btn">⌚ Sync Garmin Shortcut</button>
+                <button class="btn btn-secondary btn-sm" id="open-garmin-modal-btn">Setup Guide</button>
+              </div>
+            </div>
+          </div>
+
           <!-- Two-Column Today Workspace -->
           <div class="grid-2">
             <!-- Today's Workout Preview -->
@@ -539,6 +555,32 @@
             </div>
           </div>
 
+          <!-- Garmin Watch & Apple Health Sync Card -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="page-kicker" style="margin-bottom:2px;">Garmin Connect → Apple Health → Chapter 48</div>
+                <h2 class="card-title">⌚ Garmin Watch Sync</h2>
+              </div>
+              <span class="badge badge-neutral" id="garmin-last-sync-badge">Not synced yet</span>
+            </div>
+
+            <div class="week-summary-grid" id="garmin-vitals-grid" style="margin-bottom:14px;"></div>
+
+            <div class="form-row" style="margin-bottom:12px;align-items:flex-end;">
+              <div class="field">
+                <label for="garmin-sync-input">Paste Shortcut Output (or enter manually)</label>
+                <input id="garmin-sync-input" class="input" type="text" placeholder="garmin:steps=8420&sleep=7.5&rhr=62&walk=35&hr=108&cals=185" />
+              </div>
+              <button class="btn btn-primary" id="garmin-apply-btn">Import Sync</button>
+              <button class="btn btn-soft" id="garmin-clipboard-btn">⌚ Paste &amp; Sync</button>
+              <button class="btn btn-secondary" id="open-garmin-modal-health-btn">Shortcut Setup</button>
+            </div>
+            <p style="font-size:0.8rem;color:var(--text-muted);">
+              Runs 100% privately on your iPhone — works inside your Home Screen app via clipboard paste or in Safari via link.
+            </p>
+          </div>
+
           <!-- Daily Symptom & Perimenopause Check-In -->
           <div class="card">
             <div class="card-header">
@@ -767,6 +809,55 @@
           </div>
         </div>
         <button class="btn btn-primary" id="save-custom-meal-btn">Add to Today's Log</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Garmin / Apple Health Shortcut Setup Modal -->
+  <div class="modal-backdrop" id="garmin-modal" role="dialog" aria-modal="true" aria-labelledby="garmin-modal-title">
+    <div class="modal">
+      <div class="card-header">
+        <h2 class="card-title" id="garmin-modal-title">⌚ Connect Garmin Watch via iPhone Shortcut</h2>
+        <button class="btn btn-secondary btn-sm" id="close-garmin-modal-btn">Close</button>
+      </div>
+      <div class="stack" style="gap:12px;font-size:0.87rem;">
+        <div class="card-subtle">
+          <strong style="color:var(--sage);display:block;margin-bottom:4px;">Step 1: Sync Garmin to Apple Health (One-Time)</strong>
+          Open the <strong>Garmin Connect</strong> app on your iPhone → tap <strong>More</strong> → <strong>Settings</strong> → <strong>Connected Apps</strong> → <strong>Apple Health</strong> → toggle on Steps, Sleep, Heart Rate, and Workouts.
+        </div>
+
+        <div class="card-subtle">
+          <strong style="color:var(--sage);display:block;margin-bottom:6px;">Step 2: Create a 5-Action Apple Shortcut</strong>
+          Open the built-in <strong>Shortcuts</strong> app on your iPhone → tap <strong>+</strong> → name it <strong>Sync Garmin to Chapter 48</strong>, then add:
+          <ol style="padding-left:18px;margin-top:6px;display:flex;flex-direction:column;gap:5px;color:var(--text-muted);">
+            <li><strong>Find Health Samples</strong> → Type: <em>Steps</em>, Start Date: <em>is today</em> → add <strong>Calculate Statistics</strong> (<em>Sum</em>).</li>
+            <li><strong>Find Health Samples</strong> → Type: <em>Resting Heart Rate</em>, Start Date: <em>is in the last 2 days</em>, Sort by <em>Start Date (Latest First)</em>, Limit: <em>1</em>.</li>
+            <li><strong>Find Health Samples</strong> → Type: <em>Sleep</em>, Start Date: <em>is in the last 1 day</em> (optional — or skip if you only track Steps &amp; RHR).</li>
+            <li><strong>Text</strong> action: paste the template below and replace the placeholders with the blue Health variables above.</li>
+            <li><strong>Copy to Clipboard</strong> (copies the Text action) + optional <strong>Show Notification</strong> (<em>"Garmin ready — tap Sync in Chapter 48!"</em>).</li>
+          </ol>
+        </div>
+
+        <div>
+          <label style="font-size:0.78rem;font-weight:700;color:var(--text-muted);display:block;margin-bottom:5px;">Shortcut Text Template (for Home Screen App):</label>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <input class="input" id="garmin-template-text" readonly value="garmin:steps=STEPS&amp;rhr=RHR&amp;sleep=SLEEP&amp;walk=WALK_MIN&amp;hr=AVG_HR&amp;cals=CALS" style="font-size:0.8rem;" />
+            <button class="btn btn-soft btn-sm" id="copy-garmin-template-btn">Copy</button>
+          </div>
+          <p style="font-size:0.76rem;color:var(--text-faint);margin-top:5px;">
+            You can include just the fields you want (for example: <code>garmin:steps=8420&amp;rhr=62</code>). Extra fields are completely optional!
+          </p>
+        </div>
+
+        <div class="card-subtle">
+          <strong style="color:var(--sage);display:block;margin-bottom:4px;">Step 3: One-Tap Daily Sync</strong>
+          Run your Shortcut (or set an automatic iPhone Automation every evening at 8:30 PM), open <strong>Chapter 48</strong> on your Home Screen, and tap <strong>⌚ Sync Garmin Shortcut</strong>!
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-secondary btn-sm" id="test-garmin-demo-btn">Try Sample Sync Preview</button>
+          <button class="btn btn-primary btn-sm" id="done-garmin-modal-btn">Got It</button>
+        </div>
       </div>
     </div>
   </div>
