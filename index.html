@@ -565,12 +565,12 @@
               <span class="badge badge-neutral" id="garmin-last-sync-badge">Not synced yet</span>
             </div>
 
-            <div class="week-summary-grid" id="garmin-vitals-grid" style="margin-bottom:14px;"></div>
+            <div class="week-summary-grid" id="garmin-vitals-grid" style="margin-bottom:14px;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));"></div>
 
             <div class="form-row" style="margin-bottom:12px;align-items:flex-end;">
               <div class="field">
                 <label for="garmin-sync-input">Paste Shortcut Output (any number or garmin: string)</label>
-                <input id="garmin-sync-input" class="input" type="text" placeholder="e.g., 4520 or garmin:steps=8420&rhr=62" />
+                <input id="garmin-sync-input" class="input" type="text" placeholder="e.g., steps=8420 cals=420 rhr=62 sleep=7.5" />
               </div>
               <button class="btn btn-primary" id="garmin-apply-btn">Import Sync</button>
               <button class="btn btn-soft" id="garmin-clipboard-btn">⌚ Paste &amp; Sync</button>
@@ -583,6 +583,10 @@
               <div class="field" style="min-width:90px;">
                 <label for="gm-steps">Steps</label>
                 <input id="gm-steps" class="input" type="number" placeholder="8420" />
+              </div>
+              <div class="field" style="min-width:95px;">
+                <label for="gm-cals">Burned (kcal)</label>
+                <input id="gm-cals" class="input" type="number" placeholder="420" />
               </div>
               <div class="field" style="min-width:85px;">
                 <label for="gm-rhr">Resting HR</label>
@@ -863,7 +867,7 @@
         <div>
           <label style="font-size:0.78rem;font-weight:700;color:var(--text-muted);display:block;margin-bottom:5px;">Shortcut Text Template (for Home Screen App):</label>
           <div style="display:flex;gap:8px;align-items:center;">
-            <input class="input" id="garmin-template-text" readonly value="garmin:steps=STEPS&amp;rhr=RHR&amp;sleep=SLEEP&amp;walk=WALK_MIN&amp;hr=AVG_HR&amp;cals=CALS" style="font-size:0.8rem;" />
+            <input class="input" id="garmin-template-text" readonly value="garmin:steps=STEPS&amp;cals=BURNED&amp;rhr=RHR&amp;sleep=SLEEP&amp;walk=WALK_MIN" style="font-size:0.8rem;" />
             <button class="btn btn-soft btn-sm" id="copy-garmin-template-btn">Copy</button>
           </div>
           <p style="font-size:0.76rem;color:var(--text-faint);margin-top:5px;">
