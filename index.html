@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Chapter 48 — Personal Wellness Companion</title>
+  <meta name="description" content="Personalized 8-week strength, nutrition, tirzepatide, perimenopause HRT, and mental wellness app." />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Chapter 48" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" id="meta-theme-color" content="#FAF7F2" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Desktop Sidebar -->
+    <aside class="sidebar" aria-label="Main Navigation">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#FAF7F2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 6.5c3-1.4 6.5-1 10 1.5 3.5-2.5 7-2.9 10-1.5v13c-3-1.4-6.5-1-10 1.5-3.5-2.5-7-2.9-10-1.5v-13z"/>
+            <line x1="12" y1="8" x2="12" y2="21"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">Chapter 48</div>
+          <div class="brand-sub">Your Strongest Volume</div>
+        </div>
+      </div>
+
+      <nav class="nav-list">
+        <button class="nav-item active" data-view="today">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/></svg>
+          Today's Page
+        </button>
+        <button class="nav-item" data-view="workouts">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M6.5 6.5h11m-11 11h11M4 9v6m16-6v6M2 10.5v3m20-3v3M6.5 6.5v11m11-11v11"/></svg>
+          Strength &amp; Move
+        </button>
+        <button class="nav-item" data-view="nutrition">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 21c-4.97 0-9-4.03-9-9 0-4.97 4.03-9 9-9 2.5 0 4.8 1 6.5 2.7L12 12l7.9 4.5A8.96 8.96 0 0 1 12 21z"/></svg>
+          Protein &amp; Meals
+        </button>
+        <button class="nav-item" data-view="health">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+          Health &amp; Habits
+        </button>
+        <button class="nav-item" data-view="mindset">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+          Mindset &amp; Calm
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="milestone-pill">
+          <strong>Your Foundation</strong>
+          <span id="sidebar-milestone">40 lbs already lost • —s now</span>
+        </div>
+        <div class="sidebar-actions">
+          <button class="btn-icon" id="theme-toggle-desktop" title="Toggle Evening Reading Mode">
+            <span id="theme-icon-desktop">☾</span> Evening
+          </button>
+          <button class="btn-icon" id="open-settings-desktop" title="Edit Goals & Backup">
+            ⚙ Goals
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Mobile Top Header -->
+    <header class="mobile-header">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div class="brand-mark" style="width:32px;height:32px;border-radius:9px;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#FAF7F2" stroke-width="2" style="width:18px;height:18px;">
+            <path d="M2 6.5c3-1.4 6.5-1 10 1.5 3.5-2.5 7-2.9 10-1.5v13c-3-1.4-6.5-1-10 1.5-3.5-2.5-7-2.9-10-1.5v-13z"/>
+            <line x1="12" y1="8" x2="12" y2="21"/>
+          </svg>
+        </div>
+        <span class="brand-title" style="font-size:1.05rem;">Chapter 48</span>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-secondary btn-sm" id="theme-toggle-mobile" aria-label="Toggle theme">☾</button>
+        <button class="btn btn-secondary btn-sm" id="open-settings-mobile" aria-label="Settings">⚙</button>
+      </div>
+    </header>
+
+    <!-- Main Views Container -->
+    <main class="main">
+      <!-- ==================== VIEW 1: TODAY ==================== -->
+      <section id="view-today" class="view active">
+        <div class="stack">
+          <div class="hero-banner">
+            <div class="hero-grid">
+              <div>
+                <div class="hero-kicker" id="today-date-label">Today's Chapter</div>
+                <h1 class="hero-title" id="today-greeting">Good morning — let's build your strongest chapter.</h1>
+                <p class="hero-copy" id="today-shot-banner">
+                  Protein first, progressive strength, steady hydration, and gentle grace. Every healthy choice today builds muscle, bone strength, and grandma-ready energy.
+                </p>
+              </div>
+              <div class="hero-stats">
+                <div class="hero-stat-chip">
+                  <span>Current Weight</span>
+                  <strong id="hero-weight">—</strong>
+                </div>
+                <div class="hero-stat-chip">
+                  <span>Tirzepatide</span>
+                  <strong id="hero-tirz-week">Week 3</strong>
+                </div>
+                <div class="hero-stat-chip">
+                  <span>Already Lost</span>
+                  <strong id="hero-prior-loss">—</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Daily 4 Rings -->
+          <div class="grid-4" id="today-rings"></div>
+
+          <!-- Two-Column Today Workspace -->
+          <div class="grid-2">
+            <!-- Today's Workout Preview -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="page-kicker" style="margin-bottom:2px;">Today's Movement</div>
+                  <h2 class="card-title" id="today-workout-title">Lower Body &amp; Bone Density</h2>
+                </div>
+                <span class="badge badge-sage" id="today-workout-dur">38 min</span>
+              </div>
+              <p style="font-size:0.88rem;color:var(--text-muted);margin-bottom:14px;" id="today-workout-why"></p>
+              <div class="card-subtle" style="margin-bottom:14px;font-size:0.83rem;">
+                <strong style="color:var(--sage);">Library Schedule Fit:</strong>
+                <span id="today-workout-tip"></span>
+              </div>
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+                <div style="font-size:0.84rem;color:var(--text-muted);" id="today-workout-progress">0 / 5 exercises completed</div>
+                <button class="btn btn-primary btn-sm" data-goto="workouts">Open Workout →</button>
+              </div>
+            </div>
+
+            <!-- Shot-Day Rhythm Card -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="page-kicker" style="margin-bottom:2px;">Weekly Wellness Rhythm</div>
+                  <h2 class="card-title" id="today-rhythm-title">Day 3 Post-Shot</h2>
+                </div>
+                <span class="badge badge-clay" id="today-rhythm-badge">Lift Heavy</span>
+              </div>
+              <p style="font-size:0.9rem;color:var(--text-muted);margin-bottom:14px;" id="today-rhythm-guidance"></p>
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+                <div style="font-size:0.82rem;color:var(--text-muted);" id="today-next-site">Next injection site: Left Outer Thigh</div>
+                <button class="btn btn-soft btn-sm" data-goto="health">Shot &amp; HRT Hub →</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Daily Medication & Core Habits + Quick Reflection -->
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="page-kicker" style="margin-bottom:2px;">Daily Rhythm</div>
+                  <h2 class="card-title">Meds, HRT &amp; Hydration Check</h2>
+                </div>
+                <span class="badge badge-neutral" id="today-meds-count">0 / 6</span>
+              </div>
+              <div class="checklist" id="today-meds-list"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="page-kicker" style="margin-bottom:2px;">Daily Bookmark</div>
+                  <h2 class="card-title">Quick Intention &amp; Win</h2>
+                </div>
+                <button class="btn btn-soft btn-sm" data-goto="mindset">Breathe &amp; Reflect →</button>
+              </div>
+              <p class="serif" style="font-size:1rem;color:var(--sage);margin-bottom:12px;" id="today-prompt-text"></p>
+              <textarea class="textarea" id="today-journal-input" placeholder="Write a quick note for yourself today (auto-saves)..."></textarea>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;">
+                <span style="font-size:0.78rem;color:var(--text-faint);" id="today-journal-status">Saved locally on your device</span>
+                <button class="btn btn-secondary btn-sm" id="save-today-nsv-btn">+ Add to Shelf of Wins</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 2: WORKOUTS ==================== -->
+      <section id="view-workouts" class="view">
+        <div class="page-header">
+          <div>
+            <div class="page-kicker">8-Week Muscle + Health Program</div>
+            <h1 class="page-title">Strength, Volume &amp; Cardio Tracker</h1>
+            <p class="page-subtitle">Your custom 4-day Upper/Lower Strength &amp; Hypertrophy split with automatic volume calculation, RPE targets, and walking cardio log.</p>
+          </div>
+          <div class="header-actions">
+            <button class="btn btn-soft btn-sm" id="toggle-rpe-guide">★ RPE Guide</button>
+            <button class="btn btn-soft btn-sm" id="toggle-8wk-overview">8-Week Progress</button>
+            <button class="btn btn-clay btn-sm" id="toggle-gentle-swap">
+              <span id="gentle-swap-label">✦ Shot-Day Gentle Swap: Off</span>
+            </button>
+            <button class="btn btn-secondary btn-sm" onclick="window.print()">Print</button>
+          </div>
+        </div>
+
+        <!-- 8-Week Selector -->
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+          <div class="week-strip" id="program-week-strip" style="margin-bottom:0;"></div>
+          <span style="font-size:0.78rem;color:var(--text-muted);" id="week-hint-label">Viewing Week 3 of 8</span>
+        </div>
+
+        <!-- Live Week Stats -->
+        <div class="week-summary-grid" id="week-summary-stats"></div>
+
+        <!-- Collapsible RPE Quick Guide (from Your Exercise Tips sheet) -->
+        <div class="card collapsible-panel" id="rpe-guide-panel">
+          <div class="card-header" style="margin-bottom:10px;">
+            <div>
+              <div class="page-kicker" style="margin-bottom:2px;">Rate of Perceived Exertion</div>
+              <h2 class="card-title">RPE Quick Guide</h2>
+            </div>
+            <span class="badge badge-sage">Strength: RPE 7–8 • Hypertrophy/Glutes: RPE 8–9</span>
+          </div>
+          <div class="data-table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>RPE</th>
+                  <th>How It Feels</th>
+                  <th>Reps Left</th>
+                  <th>Training Meaning</th>
+                  <th>What To Do</th>
+                </tr>
+              </thead>
+              <tbody id="rpe-guide-tbody"></tbody>
+            </table>
+          </div>
+          <p style="font-size:0.81rem;color:var(--text-muted);margin-top:10px;">
+            <strong>Simple rule:</strong> If RPE is 6 or lower, increase weight next set. If RPE hits 9–10 too early, reduce weight slightly.
+          </p>
+        </div>
+
+        <!-- Collapsible 8-Week Overview Table + Volume Chart -->
+        <div class="card collapsible-panel" id="overview-8wk-panel">
+          <div class="card-header" style="margin-bottom:10px;">
+            <div>
+              <div class="page-kicker" style="margin-bottom:2px;">Dashboard &amp; Volume Trend</div>
+              <h2 class="card-title">8-Week Volume &amp; Cardio Overview</h2>
+            </div>
+            <span class="badge badge-gold">Auto-calculated from your sets &amp; walks</span>
+          </div>
+          <div id="volume-chart-container" class="chart-box" style="margin-bottom:14px;"></div>
+          <div class="data-table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Week</th>
+                  <th>Workout Volume (lb)</th>
+                  <th>Cardio Min</th>
+                  <th>Completed Lifts</th>
+                  <th>Completion</th>
+                </tr>
+              </thead>
+              <tbody id="overview-8wk-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 7-Day Selector -->
+        <div class="day-strip" id="workout-day-strip"></div>
+
+        <!-- Built-in Rest Timer -->
+        <div class="timer-bar">
+          <div>
+            <div style="font-size:0.74rem;text-transform:uppercase;letter-spacing:0.08em;opacity:0.85;">Rest Timer (Auto-starts when you check a set)</div>
+            <div class="timer-readout" id="rest-timer-display">01:30</div>
+          </div>
+          <div class="timer-presets">
+            <button class="timer-btn" data-timer="45">45s</button>
+            <button class="timer-btn" data-timer="60">60s</button>
+            <button class="timer-btn" data-timer="75">75s</button>
+            <button class="timer-btn" data-timer="90">90s</button>
+            <button class="timer-btn" id="timer-start-pause" style="background:#FFFFFF;color:#2D5A47;">Start</button>
+            <button class="timer-btn" id="timer-reset">Reset</button>
+          </div>
+        </div>
+
+        <!-- Workout Detail Container -->
+        <div id="workout-detail-container" class="stack"></div>
+
+        <!-- Cardio & Walking Log (from Your Cardio Log sheet) -->
+        <div class="card" style="margin-top:20px;">
+          <div class="card-header">
+            <div>
+              <div class="page-kicker" style="margin-bottom:2px;">Cardio + Steps Tracker</div>
+              <h2 class="card-title">Week <span id="cardio-week-num">3</span> Cardio &amp; Walking Log</h2>
+            </div>
+            <span class="badge badge-sage" id="cardio-week-total">0 min this week</span>
+          </div>
+
+          <div class="form-row" style="margin-bottom:14px;align-items:flex-end;">
+            <div class="field" style="min-width:120px;">
+              <label for="cardio-type">Type</label>
+              <select id="cardio-type" class="select">
+                <option value="Walking">Walking</option>
+                <option value="Incline Walk">Incline Walk</option>
+                <option value="Bike Intervals">Bike Intervals</option>
+                <option value="Steady Bike">Steady Bike</option>
+                <option value="Stairs">Stairs</option>
+                <option value="Recovery">Recovery</option>
+              </select>
+            </div>
+            <div class="field" style="min-width:85px;max-width:110px;">
+              <label for="cardio-min">Minutes</label>
+              <input id="cardio-min" class="input" type="number" min="1" placeholder="35" />
+            </div>
+            <div class="field" style="min-width:110px;">
+              <label for="cardio-intensity">Intensity</label>
+              <select id="cardio-intensity" class="select">
+                <option value="Light">Light</option>
+                <option value="Moderate" selected>Moderate</option>
+                <option value="Vigorous">Vigorous</option>
+              </select>
+            </div>
+            <div class="field" style="min-width:80px;max-width:100px;">
+              <label for="cardio-hr">Avg HR</label>
+              <input id="cardio-hr" class="input" type="number" placeholder="108" />
+            </div>
+            <div class="field" style="min-width:85px;max-width:110px;">
+              <label for="cardio-cals">Calories</label>
+              <input id="cardio-cals" class="input" type="number" placeholder="180" />
+            </div>
+            <button class="btn btn-primary" id="add-cardio-btn">+ Log Cardio</button>
+          </div>
+
+          <div id="cardio-log-list" class="stack" style="gap:8px;"></div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 3: NUTRITION ==================== -->
+      <section id="view-nutrition" class="view">
+        <div class="page-header">
+          <div>
+            <div class="page-kicker">Protein-First • High-Fiber • Tirzepatide-Smart</div>
+            <h1 class="page-title">Protein, TDEE &amp; School-Day Meals</h1>
+            <p class="page-subtitle">Your 0.85 g/lb protein target (~134g/day at 158 lb), 28g fiber, and 90 oz hydration — synced with your custom TDEE calculator.</p>
+          </div>
+          <div class="header-actions">
+            <button class="btn btn-soft btn-sm" id="toggle-tdee-panel">⚙ TDEE &amp; Macro Calculator</button>
+            <button class="btn btn-primary btn-sm" id="open-custom-meal-btn">+ Log Custom Food</button>
+          </div>
+        </div>
+
+        <div class="stack">
+          <!-- Collapsible TDEE & Macro Calculator (from Your Setup TDEE sheet) -->
+          <div class="card collapsible-panel" id="tdee-calc-panel">
+            <div class="card-header" style="margin-bottom:10px;">
+              <div>
+                <div class="page-kicker" style="margin-bottom:2px;">From Your Setup TDEE Sheet</div>
+                <h2 class="card-title">Live TDEE &amp; Macro Calculator</h2>
+              </div>
+              <span class="badge badge-sage" id="tdee-bmi-badge">BMI 26.3</span>
+            </div>
+            <div class="form-row">
+              <div class="field">
+                <label for="tdee-goal">Current Phase</label>
+                <select id="tdee-goal" class="select">
+                  <option value="Fat Loss">Fat Loss (-400 kcal)</option>
+                  <option value="Recomp">Recomp (-250 kcal)</option>
+                  <option value="Maintenance">Maintenance (TDEE)</option>
+                  <option value="Build Muscle">Build Muscle (+250 kcal)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="tdee-activity">Activity Level</label>
+                <select id="tdee-activity" class="select">
+                  <option value="Sedentary">Sedentary (1.2×)</option>
+                  <option value="Light">Light (1.35×)</option>
+                  <option value="Moderate">Moderate (1.55×)</option>
+                  <option value="Very Active">Very Active (1.725×)</option>
+                  <option value="Athlete">Athlete (1.9×)</option>
+                </select>
+              </div>
+              <div class="field" style="max-width:140px;">
+                <label for="tdee-prot-mult">Protein (g/lb)</label>
+                <input id="tdee-prot-mult" class="input" type="number" step="0.05" min="0.6" max="1.2" />
+              </div>
+              <div class="field" style="max-width:120px;">
+                <label for="tdee-height">Height (in)</label>
+                <input id="tdee-height" class="input" type="number" step="0.5" />
+              </div>
+            </div>
+            <div class="tdee-metrics" id="tdee-results-grid"></div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:14px;flex-wrap:wrap;">
+              <span style="font-size:0.8rem;color:var(--text-muted);">
+                Tip: Your Excel sheet was set to "Build Muscle (+250)" = ~2,403 kcal at 166 lb. While actively losing on tirzepatide, <strong>Fat Loss</strong> or <strong>Recomp</strong> with <strong>0.85 g/lb protein</strong> protects muscle while keeping steady fat loss.
+              </span>
+              <button class="btn btn-primary btn-sm" id="apply-tdee-btn">Apply Protein Target to Daily Rings</button>
+            </div>
+          </div>
+          <!-- Today's Nutrition Progress Summary -->
+          <div class="card">
+            <div class="grid-3" id="nutrition-summary-bars"></div>
+            <div class="divider"></div>
+            <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+              <div style="font-size:0.84rem;color:var(--text-muted);">
+                <strong>Quick Log:</strong> Tap to add on the fly between classes
+              </div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button class="pill-btn" data-quick="protein:15">+15g Protein</button>
+                <button class="pill-btn" data-quick="protein:30">+30g Shake</button>
+                <button class="pill-btn" data-quick="fiber:5">+5g Fiber</button>
+                <button class="pill-btn" data-quick="water:16">+16oz Water</button>
+                <button class="pill-btn" data-quick="water:8">+8oz Water</button>
+                <button class="pill-btn" id="reset-today-macros" style="color:var(--danger);">Reset Today</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Logged Today -->
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Today's Food Log</h2>
+              <span class="badge badge-sage" id="logged-meals-count">0 items</span>
+            </div>
+            <div id="today-meal-log-list"></div>
+          </div>
+
+          <!-- Curated Meal Library -->
+          <div>
+            <div class="card-header" style="margin-bottom:10px;">
+              <h2 class="card-title">School-Day &amp; Tirzepatide Meal Library</h2>
+              <span style="font-size:0.82rem;color:var(--text-muted);">Tap "Log Meal" to add macros automatically</span>
+            </div>
+            <div class="filter-bar" id="meal-filter-bar">
+              <button class="filter-chip active" data-meal-cat="All">All Meals</button>
+              <button class="filter-chip" data-meal-cat="Breakfast">Before First Bell</button>
+              <button class="filter-chip" data-meal-cat="Lunch">Library Lunch</button>
+              <button class="filter-chip" data-meal-cat="Snack">Between-Bell Snacks</button>
+              <button class="filter-chip" data-meal-cat="Dinner">Evening Dinners</button>
+              <button class="filter-chip" id="toggle-gentle-meals">✦ Low-Appetite / Shot-Day Gentle</button>
+            </div>
+            <div class="grid-2" id="meal-library-grid"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 4: HEALTH, TIRZEPATIDE & HRT ==================== -->
+      <section id="view-health" class="view">
+        <div class="page-header">
+          <div>
+            <div class="page-kicker">GLP-1 / Weekly Tracker • HRT • Progress</div>
+            <h1 class="page-title">Health, Hormones &amp; Progress</h1>
+            <p class="page-subtitle">Track weekly shots, injection site rotation, daily symptoms, weight trend, and non-scale victories for yourself and your doctor.</p>
+          </div>
+          <div class="header-actions">
+            <button class="btn btn-primary btn-sm" id="log-shot-btn">✓ Log Weekly Shot</button>
+          </div>
+        </div>
+
+        <div class="stack">
+          <div class="clinical-disclaimer">
+            <strong>Medical Partnership Note:</strong> This companion organizes your lifestyle, nutrition, strength, and symptom tracking. Because medication timing and hormone protocols are individualized, always confirm any dose adjustments, oral medication timing, or new supplements (such as creatine or magnesium) with your prescribing clinician or pharmacist.
+          </div>
+
+          <div class="grid-2">
+            <!-- Weekly Tirzepatide Tracker -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="page-kicker" style="margin-bottom:2px;">GLP-1 / GIP Tracker</div>
+                  <h2 class="card-title">Tirzepatide Schedule &amp; Site Rotation</h2>
+                </div>
+                <span class="badge badge-sage" id="health-dose-badge">2.5 mg</span>
+              </div>
+
+              <div class="form-row" style="margin-bottom:14px;">
+                <div class="field">
+                  <label for="shot-day-select">Weekly Shot Day</label>
+                  <select id="shot-day-select" class="select">
+                    <option value="0">Sunday</option>
+                    <option value="1">Monday</option>
+                    <option value="2">Tuesday</option>
+                    <option value="3">Wednesday</option>
+                    <option value="4">Thursday</option>
+                    <option value="5">Friday</option>
+                    <option value="6">Saturday</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="dose-input">Current Dose</label>
+                  <input id="dose-input" class="input" type="text" placeholder="e.g., 2.5 mg" />
+                </div>
+              </div>
+
+              <div style="font-size:0.82rem;font-weight:600;color:var(--text-muted);">Recommended Next Injection Site (tap to select):</div>
+              <div class="shot-sites" id="injection-sites-grid"></div>
+
+              <div class="divider"></div>
+              <div style="font-size:0.82rem;font-weight:600;margin-bottom:8px;">Recent Shot Log</div>
+              <div id="shot-history-list" class="stack" style="gap:6px;"></div>
+            </div>
+
+            <!-- Weight Trend & Milestones -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="page-kicker" style="margin-bottom:2px;">Trend Over Perfection</div>
+                  <h2 class="card-title">Weight &amp; Recomposition Trend</h2>
+                </div>
+                <span class="badge badge-gold" id="total-lost-badge">40.0+ lbs total</span>
+              </div>
+
+              <div class="chart-box" id="weight-chart-container"></div>
+
+              <div class="form-row" style="margin-top:14px;align-items:flex-end;">
+                <div class="field">
+                  <label for="weight-log-input">Log Weight (lbs)</label>
+                  <input id="weight-log-input" class="input" type="number" step="0.1" placeholder="157.4" />
+                </div>
+                <div class="field">
+                  <label for="weight-note-input">Optional Note</label>
+                  <input id="weight-note-input" class="input" type="text" placeholder="e.g., Week 3, feeling strong" />
+                </div>
+                <button class="btn btn-primary" id="add-weight-btn">Save</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Daily Symptom & Perimenopause Check-In -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="page-kicker" style="margin-bottom:2px;">Doctor-Ready Insights</div>
+                <h2 class="card-title">Today's Biofeedback Check-In</h2>
+              </div>
+              <span class="badge badge-neutral">1 = Low / Tough • 5 = Great</span>
+            </div>
+            <div class="symptom-grid" id="symptom-checkin-grid"></div>
+          </div>
+
+          <!-- Clinical Synergy Guide -->
+          <div>
+            <h2 class="card-title" style="margin-bottom:12px;">Your Science-Backed Playbook (48 + Perimenopause + Tirzepatide)</h2>
+            <div class="grid-2" id="clinical-notes-grid"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 5: MINDSET & CALM ==================== -->
+      <section id="view-mindset" class="view">
+        <div class="page-header">
+          <div>
+            <div class="page-kicker">Mental Wellness • Nervous System • Identity</div>
+            <h1 class="page-title">Mindset &amp; Calm Sanctuary</h1>
+            <p class="page-subtitle">Tools for a vibrant empty-nester, grandmother, and high school librarian stepping peacefully into her best chapter.</p>
+          </div>
+        </div>
+
+        <div class="stack">
+          <div class="grid-2">
+            <!-- Guided Breathing Pacer -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="page-kicker" style="margin-bottom:2px;">Between-Bells Reset</div>
+                  <h2 class="card-title">4-7-8 Nervous System Calm</h2>
+                </div>
+                <span class="badge badge-sage">2 Minutes</span>
+              </div>
+              <div class="breath-stage">
+                <div class="breath-orb-wrap">
+                  <div class="breath-orb-halo"></div>
+                  <div class="breath-orb" id="breath-orb">
+                    <span class="breath-phase" id="breath-phase">Ready</span>
+                    <span class="breath-count" id="breath-count">4 · 7 · 8</span>
+                  </div>
+                </div>
+                <p style="font-size:0.85rem;color:var(--text-muted);max-width:340px;" id="breath-instruction">
+                  Inhale gently through your nose for 4 seconds, hold softly for 7, and exhale slowly for 8. Lowers cortisol and resets school-day stress.
+                </p>
+                <div style="display:flex;gap:10px;">
+                  <button class="btn btn-primary" id="breath-toggle-btn">Begin Breathing</button>
+                  <button class="btn btn-secondary" id="breath-reset-btn">Reset</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Shelf of Non-Scale Victories (NSVs) -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="page-kicker" style="margin-bottom:2px;">Non-Scale Victories</div>
+                  <h2 class="card-title">Your Shelf of Wins</h2>
+                </div>
+                <span class="badge badge-gold" id="nsv-count-badge">2 wins</span>
+              </div>
+              <div class="form-row" style="margin-bottom:12px;">
+                <input id="nsv-input" class="input" type="text" placeholder="e.g., Carried granddaughter easily, slept 8 hrs, lifted heavier..." />
+                <button class="btn btn-primary btn-sm" id="add-nsv-btn">Add Win</button>
+              </div>
+              <div class="stack" style="gap:8px;max-height:260px;overflow-y:auto;" id="nsv-list"></div>
+            </div>
+          </div>
+
+          <!-- Evening Sleep Sanctuary + Journal History -->
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="page-kicker" style="margin-bottom:2px;">Perimenopause Sleep Ally</div>
+                  <h2 class="card-title">Evening Wind-Down Checklist</h2>
+                </div>
+                <span class="badge badge-sage" id="sleep-count-badge">0 / 5</span>
+              </div>
+              <div class="checklist" id="sleep-rituals-list"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="page-kicker" style="margin-bottom:2px;">Personal Reflections</div>
+                  <h2 class="card-title">Recent Daily Bookmarks</h2>
+                </div>
+              </div>
+              <div id="journal-history-list" class="stack" style="gap:10px;max-height:280px;overflow-y:auto;"></div>
+            </div>
+          </div>
+
+          <!-- Mindset Chapters -->
+          <div>
+            <h2 class="card-title" style="margin-bottom:12px;">Mindset Volumes for Chapter 48</h2>
+            <div class="grid-2" id="mindset-cards-grid"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="mobile-nav" aria-label="Mobile Navigation">
+      <button class="mobile-nav-btn active" data-view="today">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2"/></svg>
+        Today
+      </button>
+      <button class="mobile-nav-btn" data-view="workouts">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6.5 6.5h11m-11 11h11M4 9v6m16-6v6M6.5 6.5v11m11-11v11"/></svg>
+        Move
+      </button>
+      <button class="mobile-nav-btn" data-view="nutrition">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21c-4.97 0-9-4.03-9-9 0-4.97 4.03-9 9-9 2.5 0 4.8 1 6.5 2.7L12 12l7.9 4.5A8.96 8.96 0 0 1 12 21z"/></svg>
+        Meals
+      </button>
+      <button class="mobile-nav-btn" data-view="health">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+        Health
+      </button>
+      <button class="mobile-nav-btn" data-view="mindset">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+        Mindset
+      </button>
+    </nav>
+  </div>
+
+  <!-- Settings & Data Backup Modal -->
+  <div class="modal-backdrop" id="settings-modal" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="modal">
+      <div class="card-header">
+        <h2 class="card-title" id="settings-title">Personal Goals &amp; Data Backup</h2>
+        <button class="btn btn-secondary btn-sm" id="close-settings-btn">Close</button>
+      </div>
+      <div class="stack" style="gap:14px;">
+        <div class="form-row">
+          <div class="field">
+            <label for="set-name">Greeting Name (Optional)</label>
+            <input id="set-name" class="input" type="text" placeholder="e.g., Friend" />
+          </div>
+          <div class="field">
+            <label for="set-goal-weight">Goal Weight (lbs)</label>
+            <input id="set-goal-weight" class="input" type="number" step="0.5" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="field">
+            <label for="set-protein">Daily Protein Goal (g)</label>
+            <input id="set-protein" class="input" type="number" />
+          </div>
+          <div class="field">
+            <label for="set-fiber">Daily Fiber Goal (g)</label>
+            <input id="set-fiber" class="input" type="number" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="field">
+            <label for="set-water">Daily Water Goal (oz)</label>
+            <input id="set-water" class="input" type="number" />
+          </div>
+          <div class="field">
+            <label for="set-steps">Daily Steps Goal</label>
+            <input id="set-steps" class="input" type="number" step="500" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="field">
+            <label for="set-tirz-start">Tirzepatide Start Date</label>
+            <input id="set-tirz-start" class="input" type="date" />
+          </div>
+        </div>
+        <button class="btn btn-primary" id="save-settings-btn">Save Personal Goals</button>
+        <div class="divider"></div>
+        <div style="font-size:0.84rem;color:var(--text-muted);">
+          All your data stays 100% private in your browser's local storage. Export a backup anytime or bring it to another device.
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-secondary btn-sm" id="export-data-btn">↓ Export Backup (JSON)</button>
+          <label class="btn btn-secondary btn-sm" style="cursor:pointer;">
+            ↑ Restore Backup
+            <input type="file" id="import-data-input" accept="application/json" style="display:none;" />
+          </label>
+        </div>
+        <div class="divider"></div>
+        <div class="card-subtle" style="font-size:0.82rem;">
+          <strong style="display:block;color:var(--sage);margin-bottom:4px;">Install on iPhone Home Screen</strong>
+          1. Open your Chapter 48 link in <strong>Safari</strong> on your iPhone.<br />
+          2. Tap the <strong>Share</strong> button (square with upward arrow) at the bottom.<br />
+          3. Scroll down and tap <strong>Add to Home Screen</strong> → <strong>Add</strong>. It launches full-screen and works offline!
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Log Custom Meal Modal -->
+  <div class="modal-backdrop" id="custom-meal-modal" role="dialog" aria-modal="true" aria-labelledby="custom-meal-title">
+    <div class="modal">
+      <div class="card-header">
+        <h2 class="card-title" id="custom-meal-title">Log Custom Meal or Snack</h2>
+        <button class="btn btn-secondary btn-sm" id="close-custom-meal-btn">Close</button>
+      </div>
+      <div class="stack" style="gap:12px;">
+        <div class="field">
+          <label for="cm-name">Food / Meal Name</label>
+          <input id="cm-name" class="input" type="text" placeholder="e.g., Grilled chicken salad with chickpeas" />
+        </div>
+        <div class="form-row">
+          <div class="field">
+            <label for="cm-protein">Protein (g)</label>
+            <input id="cm-protein" class="input" type="number" placeholder="32" />
+          </div>
+          <div class="field">
+            <label for="cm-fiber">Fiber (g)</label>
+            <input id="cm-fiber" class="input" type="number" placeholder="6" />
+          </div>
+          <div class="field">
+            <label for="cm-cals">Calories (optional)</label>
+            <input id="cm-cals" class="input" type="number" placeholder="380" />
+          </div>
+        </div>
+        <button class="btn btn-primary" id="save-custom-meal-btn">Add to Today's Log</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="./data.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
