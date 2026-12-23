@@ -2,7 +2,7 @@
    CHAPTER 48 — Offline-First Service Worker (iOS & Desktop PWA)
    ============================================================================ */
 
-const CACHE_NAME = "chapter48-v9";
+const CACHE_NAME = "chapter48-v10";
 const ASSETS = [
   "./",
   "./index.html",
