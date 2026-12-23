@@ -115,6 +115,7 @@
         fiber: 0,
         water: 0,
         steps: 0,
+        caloriesBurned: null,
         restingHr: null,
         sleepHours: null,
         garminSyncedAt: null,
@@ -497,15 +498,16 @@
     // Today's Garmin Summary Bar
     const garminSumEl = document.getElementById("today-garmin-summary");
     if (garminSumEl) {
-      if (log.garminSyncedAt || log.restingHr || log.sleepHours) {
+      if (log.garminSyncedAt || log.restingHr || log.sleepHours || log.caloriesBurned) {
         const parts = [];
         if (log.steps > 0) parts.push(`${log.steps.toLocaleString()} steps`);
+        if (log.caloriesBurned) parts.push(`${log.caloriesBurned.toLocaleString()} kcal burned`);
         if (log.restingHr) parts.push(`RHR ${log.restingHr} bpm`);
         if (log.sleepHours) parts.push(`Sleep ${log.sleepHours}h`);
         if (log.garminSyncedAt) parts.push(`Synced ${log.garminSyncedAt}`);
         garminSumEl.textContent = parts.join(" • ");
       } else {
-        garminSumEl.textContent = "Sync steps, sleep & resting HR from your iPhone Shortcut";
+        garminSumEl.textContent = "Sync steps, calories burned, sleep & RHR from Garmin";
       }
     }
 
@@ -1243,6 +1245,10 @@
           <strong>${(log.steps || 0).toLocaleString()}</strong>
         </div>
         <div class="stat-mini">
+          <span>Calories Burned</span>
+          <strong>${log.caloriesBurned ? `${log.caloriesBurned.toLocaleString()} kcal` : "—"}</strong>
+        </div>
+        <div class="stat-mini">
           <span>Resting HR</span>
           <strong>${log.restingHr ? `${log.restingHr} bpm` : "—"}</strong>
         </div>
@@ -1250,10 +1256,14 @@
           <span>Last Night Sleep</span>
           <strong>${log.sleepHours ? `${log.sleepHours} hrs` : "—"}</strong>
         </div>
-        <div class="stat-mini">
-          <span>Synced Cardio</span>
-          <strong>${todayWalk ? `${todayWalk.duration} min` : "—"}</strong>
-        </div>
+        ${
+          todayWalk
+            ? `<div class="stat-mini">
+                 <span>Synced Walk</span>
+                 <strong>${todayWalk.duration} min</strong>
+               </div>`
+            : ""
+        }
       `;
     }
 
@@ -2047,11 +2057,11 @@
     const sleep = extractField(/(?:sleep(?:[\s_-]*(?:hours?|hrs?))?)\s*[:=]\s*([\d,]+(?:\.\d+)?)/i);
     const walk = extractField(/(?:walk|cardio|duration|minutes?)\s*[:=]\s*([\d,]+(?:\.\d+)?)/i);
     const avgHr = extractField(/(?:avg[\s_-]*hr|\bhr)\s*[:=]\s*([\d,]+(?:\.\d+)?)/i);
-    const cals = extractField(/(?:cals?|calories)\s*[:=]\s*([\d,]+(?:\.\d+)?)/i);
+    const cals = extractField(/(?:active[\s_-]*(?:energy|calories)|calories[\s_-]*burned|burned|cals?|calories|kcal)\s*[:=]\s*([\d,]+(?:\.\d+)?)/i);
     const weight = extractField(/(?:weight)\s*[:=]\s*([\d,]+(?:\.\d+)?)/i);
 
     // Fallback: if no labeled fields matched, treat a standalone number as Steps
-    if (steps === null && rhr === null && sleep === null && walk === null && weight === null) {
+    if (steps === null && rhr === null && sleep === null && walk === null && cals === null && weight === null) {
       const num = parseNumericValue(text);
       if (num !== null && num > 0 && num <= 150000) {
         steps = num;
@@ -2064,6 +2074,10 @@
     if (steps !== null && steps > 0) {
       log.steps = Math.round(steps);
       summary.push(`${log.steps.toLocaleString()} steps`);
+    }
+    if (cals !== null && cals > 0 && cals <= 10000) {
+      log.caloriesBurned = Math.round(cals);
+      summary.push(`${log.caloriesBurned.toLocaleString()} kcal burned`);
     }
     if (rhr !== null && rhr >= 30 && rhr <= 150) {
       log.restingHr = Math.round(rhr);
@@ -2190,14 +2204,16 @@
     }
   });
 
-  // Quick-Enter 4 Garmin Watch Boxes
+  // Quick-Enter Garmin Watch Boxes
   document.getElementById("gm-save-btn").addEventListener("click", () => {
     const s = document.getElementById("gm-steps").value.trim();
+    const c = document.getElementById("gm-cals").value.trim();
     const r = document.getElementById("gm-rhr").value.trim();
     const sl = document.getElementById("gm-sleep").value.trim();
     const w = document.getElementById("gm-walk").value.trim();
     const parts = [];
     if (s) parts.push(`steps=${s}`);
+    if (c) parts.push(`cals=${c}`);
     if (r) parts.push(`rhr=${r}`);
     if (sl) parts.push(`sleep=${sl}`);
     if (w) parts.push(`walk=${w}`);
@@ -2207,7 +2223,7 @@
     }
     const res = applyGarminSyncPayload("garmin:" + parts.join("&"));
     if (res.ok) {
-      ["gm-steps", "gm-rhr", "gm-sleep", "gm-walk"].forEach((id) => {
+      ["gm-steps", "gm-cals", "gm-rhr", "gm-sleep", "gm-walk"].forEach((id) => {
         document.getElementById(id).value = "";
       });
       showToast(`⌚ Saved: ${res.summary.join(" • ")}`);
@@ -2226,7 +2242,7 @@
   });
 
   document.getElementById("test-garmin-demo-btn").addEventListener("click", () => {
-    const res = applyGarminSyncPayload("garmin:steps=8640&rhr=61&sleep=7.6&walk=35&hr=106&cals=182");
+    const res = applyGarminSyncPayload("garmin:steps=8640&cals=465&rhr=61&sleep=7.6&walk=35&hr=106");
     closeGarminModal();
     if (res.ok) showToast(`⌚ Sample Garmin Sync: ${res.summary.join(" • ")}`);
   });
