@@ -2040,6 +2040,20 @@
     if (text.includes("#")) text = text.split("#").slice(1).join("#");
     text = text.replace(/^garmin-sync[&?]?/i, "").replace(/^garmin:/i, "");
 
+    // Support plain single step number copied directly from Apple Intelligence shortcut (e.g. "4520" or "8,420")
+    const plainOnly = text.replace(/,/g, "").trim();
+    if (!text.includes("=") && /^\d+(\.\d+)?(\s*steps?)?$/i.test(plainOnly)) {
+      const plainSteps = Math.round(parseFloat(plainOnly));
+      if (plainSteps > 0 && plainSteps <= 150000) {
+        const log = getDayLog();
+        log.steps = plainSteps;
+        log.garminSyncedAt = new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+        saveState();
+        renderAll();
+        return { ok: true, summary: [`${plainSteps.toLocaleString()} steps`] };
+      }
+    }
+
     // Split by &, newline, or semicolon
     const pairs = text.split(/[&\n;]+/);
     const data = {};
