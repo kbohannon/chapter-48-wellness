@@ -2040,11 +2040,11 @@
     if (text.includes("#")) text = text.split("#").slice(1).join("#");
     text = text.replace(/^garmin-sync[&?]?/i, "").replace(/^garmin:/i, "");
 
-    // Support plain single step number copied directly from Apple Intelligence shortcut (e.g. "4520" or "8,420")
-    const plainOnly = text.replace(/,/g, "").trim();
-    if (!text.includes("=") && /^\d+(\.\d+)?(\s*steps?)?$/i.test(plainOnly)) {
-      const plainSteps = Math.round(parseFloat(plainOnly));
-      if (plainSteps > 0 && plainSteps <= 150000) {
+    // Support plain step count OR any short Apple Intelligence output without "=" (e.g. "4520", "4,520 count", "Steps: 8,420")
+    if (!text.includes("=")) {
+      const num = parseNumericValue(text);
+      if (num !== null && num > 0 && num <= 150000) {
+        const plainSteps = Math.round(num);
         const log = getDayLog();
         log.steps = plainSteps;
         log.garminSyncedAt = new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
@@ -2052,6 +2052,7 @@
         renderAll();
         return { ok: true, summary: [`${plainSteps.toLocaleString()} steps`] };
       }
+      return { ok: false, reason: "no_number", raw: text.slice(0, 40) };
     }
 
     // Split by &, newline, or semicolon
@@ -2138,14 +2139,20 @@
     try {
       if (navigator.clipboard && navigator.clipboard.readText) {
         const clip = await navigator.clipboard.readText();
+        if (!clip || !clip.trim()) {
+          showToast("Clipboard was empty — run your Sync Garmin shortcut first!");
+          return;
+        }
         const res = applyGarminSyncPayload(clip);
         if (res.ok) {
           showToast(`⌚ Garmin Synced: ${res.summary.join(" • ")}`);
           return;
         }
+        showToast(`Clipboard had "${clip.trim().slice(0, 32)}" — no step number found`);
+        return;
       }
     } catch {
-      // Fallback below if iOS prompts for manual paste
+      // Fallback below if iOS blocks programmatic clipboard read
     }
     switchView("health");
     const inp = document.getElementById("garmin-sync-input");
@@ -2187,12 +2194,41 @@
 
   document.getElementById("garmin-apply-btn").addEventListener("click", () => {
     const inp = document.getElementById("garmin-sync-input");
-    const res = applyGarminSyncPayload(inp.value);
+    const raw = inp.value.trim();
+    if (!raw) {
+      showToast("Box is empty — paste your shortcut output first!");
+      return;
+    }
+    const res = applyGarminSyncPayload(raw);
     if (res.ok) {
       inp.value = "";
       showToast(`⌚ Garmin Synced: ${res.summary.join(" • ")}`);
     } else {
-      showToast("Paste a Garmin Shortcut string like garmin:steps=8420&rhr=62");
+      showToast(`No number found in "${raw.slice(0, 28)}" — try entering Steps below!`);
+    }
+  });
+
+  // Quick-Enter 4 Garmin Watch Boxes
+  document.getElementById("gm-save-btn").addEventListener("click", () => {
+    const s = document.getElementById("gm-steps").value.trim();
+    const r = document.getElementById("gm-rhr").value.trim();
+    const sl = document.getElementById("gm-sleep").value.trim();
+    const w = document.getElementById("gm-walk").value.trim();
+    const parts = [];
+    if (s) parts.push(`steps=${s}`);
+    if (r) parts.push(`rhr=${r}`);
+    if (sl) parts.push(`sleep=${sl}`);
+    if (w) parts.push(`walk=${w}`);
+    if (parts.length === 0) {
+      showToast("Enter at least one Garmin number above!");
+      return;
+    }
+    const res = applyGarminSyncPayload("garmin:" + parts.join("&"));
+    if (res.ok) {
+      ["gm-steps", "gm-rhr", "gm-sleep", "gm-walk"].forEach((id) => {
+        document.getElementById(id).value = "";
+      });
+      showToast(`⌚ Saved: ${res.summary.join(" • ")}`);
     }
   });
 
@@ -2218,10 +2254,12 @@
   checkUrlHashSync();
   window.addEventListener("hashchange", checkUrlHashSync);
 
-  // Register offline Service Worker for iPhone / Desktop PWA
+  // Register offline Service Worker for iPhone / Desktop PWA (auto-updates cleanly)
   if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
     window.addEventListener("load", () => {
-      navigator.serviceWorker.register("./sw.js").catch(() => {});
+      navigator.serviceWorker.register("./sw.js").then((reg) => {
+        reg.update().catch(() => {});
+      }).catch(() => {});
     });
   }
 })();
