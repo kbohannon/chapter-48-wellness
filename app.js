@@ -115,6 +115,9 @@
         fiber: 0,
         water: 0,
         steps: 0,
+        restingHr: null,
+        sleepHours: null,
+        garminSyncedAt: null,
         meals: [],
         medsDone: {},
         sleepDone: {},
@@ -490,6 +493,21 @@
         `;
       })
       .join("");
+
+    // Today's Garmin Summary Bar
+    const garminSumEl = document.getElementById("today-garmin-summary");
+    if (garminSumEl) {
+      if (log.garminSyncedAt || log.restingHr || log.sleepHours) {
+        const parts = [];
+        if (log.steps > 0) parts.push(`${log.steps.toLocaleString()} steps`);
+        if (log.restingHr) parts.push(`RHR ${log.restingHr} bpm`);
+        if (log.sleepHours) parts.push(`Sleep ${log.sleepHours}h`);
+        if (log.garminSyncedAt) parts.push(`Synced ${log.garminSyncedAt}`);
+        garminSumEl.textContent = parts.join(" • ");
+      } else {
+        garminSumEl.textContent = "Sync steps, sleep & resting HR from your iPhone Shortcut";
+      }
+    }
 
     // Today's Workout Preview (from Your 8-Week Program!)
     const dow = now.getDay();
@@ -1209,6 +1227,35 @@
       : `<div class="empty-note">No shots logged yet.</div>`;
 
     renderWeightChart();
+
+    // Garmin Watch Sync Vitals Grid
+    const lastBadge = document.getElementById("garmin-last-sync-badge");
+    if (lastBadge) {
+      lastBadge.textContent = log.garminSyncedAt ? `Synced ${log.garminSyncedAt}` : "Not synced yet";
+      lastBadge.className = log.garminSyncedAt ? "badge badge-sage" : "badge badge-neutral";
+    }
+    const vitalsGrid = document.getElementById("garmin-vitals-grid");
+    if (vitalsGrid) {
+      const todayWalk = (state.cardioLog || []).find((c) => c.id === `garmin-${todayISO()}`);
+      vitalsGrid.innerHTML = `
+        <div class="stat-mini">
+          <span>Today's Steps</span>
+          <strong>${(log.steps || 0).toLocaleString()}</strong>
+        </div>
+        <div class="stat-mini">
+          <span>Resting HR</span>
+          <strong>${log.restingHr ? `${log.restingHr} bpm` : "—"}</strong>
+        </div>
+        <div class="stat-mini">
+          <span>Last Night Sleep</span>
+          <strong>${log.sleepHours ? `${log.sleepHours} hrs` : "—"}</strong>
+        </div>
+        <div class="stat-mini">
+          <span>Synced Cardio</span>
+          <strong>${todayWalk ? `${todayWalk.duration} min` : "—"}</strong>
+        </div>
+      `;
+    }
 
     const metrics = [
       { key: "energy", label: "Daily Energy" },
@@ -1972,8 +2019,190 @@
     });
   });
 
+  // ============================================================================
+  // GARMIN / APPLE HEALTH SHORTCUT SYNC PARSER (100% PRIVATE CLIENT-SIDE)
+  // ============================================================================
+  function parseNumericValue(raw) {
+    if (raw === null || raw === undefined) return null;
+    const cleaned = String(raw).replace(/,/g, "");
+    const match = cleaned.match(/-?\d+(\.\d+)?/);
+    if (!match) return null;
+    const num = parseFloat(match[0]);
+    return Number.isFinite(num) ? num : null;
+  }
+
+  function applyGarminSyncPayload(rawText) {
+    if (!rawText || typeof rawText !== "string") return { ok: false, reason: "empty" };
+    let text = rawText.trim();
+    if (!text) return { ok: false, reason: "empty" };
+
+    // Strip URL prefix or #garmin-sync / garmin: prefix if present
+    if (text.includes("#")) text = text.split("#").slice(1).join("#");
+    text = text.replace(/^garmin-sync[&?]?/i, "").replace(/^garmin:/i, "");
+
+    // Split by &, newline, or semicolon
+    const pairs = text.split(/[&\n;]+/);
+    const data = {};
+    pairs.forEach((p) => {
+      const idx = p.indexOf("=");
+      if (idx === -1) return;
+      const k = decodeURIComponent(p.slice(0, idx)).trim().toLowerCase();
+      const v = decodeURIComponent(p.slice(idx + 1)).trim();
+      if (k && v && !/^[A-Z_]+$/.test(v)) {
+        data[k] = v;
+      }
+    });
+
+    const steps = parseNumericValue(data.steps);
+    const rhr = parseNumericValue(data.rhr || data.restinghr || data.resting_hr);
+    const sleep = parseNumericValue(data.sleep || data.sleephours || data.sleep_hrs);
+    const walk = parseNumericValue(data.walk || data.cardio || data.minutes || data.duration);
+    const avgHr = parseNumericValue(data.hr || data.avghr || data.avg_hr);
+    const cals = parseNumericValue(data.cals || data.calories);
+    const weight = parseNumericValue(data.weight);
+
+    const summary = [];
+    const log = getDayLog();
+
+    if (steps !== null && steps > 0) {
+      log.steps = Math.round(steps);
+      summary.push(`${log.steps.toLocaleString()} steps`);
+    }
+    if (rhr !== null && rhr >= 30 && rhr <= 150) {
+      log.restingHr = Math.round(rhr);
+      summary.push(`RHR ${log.restingHr} bpm`);
+    }
+    if (sleep !== null && sleep > 0 && sleep <= 1440) {
+      // Handle if Apple Shortcuts passes minutes (>24) vs hours
+      const hrs = sleep > 24 ? Math.round((sleep / 60) * 10) / 10 : Math.round(sleep * 10) / 10;
+      log.sleepHours = hrs;
+      summary.push(`${hrs}h sleep`);
+    }
+    if (walk !== null && walk > 0) {
+      const mins = Math.round(walk);
+      const id = `garmin-${todayISO()}`;
+      const wkNum = Number(state.profile.currentProgramWeek || 3);
+      const entry = {
+        id,
+        week: wkNum,
+        date: `${formatShortDate(todayISO())} (Garmin)`,
+        type: "Walking",
+        duration: mins,
+        intensity: avgHr && avgHr >= 115 ? "Moderate" : "Light",
+        avgHr: avgHr ? Math.round(avgHr) : "",
+        calories: cals ? Math.round(cals) : "",
+        distance: "",
+        steps: steps ? String(Math.round(steps)) : ""
+      };
+      const existingIdx = (state.cardioLog || []).findIndex((c) => c.id === id);
+      if (existingIdx >= 0) state.cardioLog[existingIdx] = entry;
+      else state.cardioLog.push(entry);
+      summary.push(`${mins}m walk`);
+    }
+    if (weight !== null && weight >= 70 && weight <= 400) {
+      const today = todayISO();
+      const rounded = Math.round(weight * 10) / 10;
+      const wIdx = state.weightLog.findIndex((x) => x.date === today);
+      const wEntry = { date: today, weight: rounded, note: "Garmin / Apple Health sync" };
+      if (wIdx >= 0) state.weightLog[wIdx] = wEntry;
+      else state.weightLog.push(wEntry);
+      state.profile.currentWeight = rounded;
+      summary.push(`${rounded} lb`);
+    }
+
+    if (summary.length === 0) {
+      return { ok: false, reason: "no_fields" };
+    }
+
+    log.garminSyncedAt = new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+    saveState();
+    renderAll();
+    return { ok: true, summary };
+  }
+
+  async function syncFromClipboard() {
+    try {
+      if (navigator.clipboard && navigator.clipboard.readText) {
+        const clip = await navigator.clipboard.readText();
+        const res = applyGarminSyncPayload(clip);
+        if (res.ok) {
+          showToast(`⌚ Garmin Synced: ${res.summary.join(" • ")}`);
+          return;
+        }
+      }
+    } catch {
+      // Fallback below if iOS prompts for manual paste
+    }
+    switchView("health");
+    const inp = document.getElementById("garmin-sync-input");
+    if (inp) {
+      inp.focus();
+      showToast("Tap inside the box, tap Paste, then tap Import Sync!");
+    }
+  }
+
+  function checkUrlHashSync() {
+    if (location.hash && /garmin-sync/i.test(location.hash)) {
+      const res = applyGarminSyncPayload(location.hash);
+      try {
+        history.replaceState(null, "", location.pathname + location.search);
+      } catch {
+        // ignore
+      }
+      if (res.ok) {
+        showToast(`⌚ Garmin Synced: ${res.summary.join(" • ")}`);
+      }
+    }
+  }
+
+  // Garmin Modal & Sync Button Listeners
+  const garminModal = document.getElementById("garmin-modal");
+  const openGarminModal = () => garminModal.classList.add("open");
+  const closeGarminModal = () => garminModal.classList.remove("open");
+
+  document.getElementById("open-garmin-modal-btn").addEventListener("click", openGarminModal);
+  document.getElementById("open-garmin-modal-health-btn").addEventListener("click", openGarminModal);
+  document.getElementById("close-garmin-modal-btn").addEventListener("click", closeGarminModal);
+  document.getElementById("done-garmin-modal-btn").addEventListener("click", closeGarminModal);
+  garminModal.addEventListener("click", (e) => {
+    if (e.target === garminModal) closeGarminModal();
+  });
+
+  document.getElementById("today-garmin-paste-btn").addEventListener("click", syncFromClipboard);
+  document.getElementById("garmin-clipboard-btn").addEventListener("click", syncFromClipboard);
+
+  document.getElementById("garmin-apply-btn").addEventListener("click", () => {
+    const inp = document.getElementById("garmin-sync-input");
+    const res = applyGarminSyncPayload(inp.value);
+    if (res.ok) {
+      inp.value = "";
+      showToast(`⌚ Garmin Synced: ${res.summary.join(" • ")}`);
+    } else {
+      showToast("Paste a Garmin Shortcut string like garmin:steps=8420&rhr=62");
+    }
+  });
+
+  document.getElementById("copy-garmin-template-btn").addEventListener("click", async () => {
+    const inp = document.getElementById("garmin-template-text");
+    try {
+      await navigator.clipboard.writeText(inp.value);
+      showToast("Copied Shortcut template!");
+    } catch {
+      inp.select();
+      showToast("Tap Copy on the selected text!");
+    }
+  });
+
+  document.getElementById("test-garmin-demo-btn").addEventListener("click", () => {
+    const res = applyGarminSyncPayload("garmin:steps=8640&rhr=61&sleep=7.6&walk=35&hr=106&cals=182");
+    closeGarminModal();
+    if (res.ok) showToast(`⌚ Sample Garmin Sync: ${res.summary.join(" • ")}`);
+  });
+
   // Boot
   renderAll();
+  checkUrlHashSync();
+  window.addEventListener("hashchange", checkUrlHashSync);
 
   // Register offline Service Worker for iPhone / Desktop PWA
   if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
