@@ -569,15 +569,37 @@
 
             <div class="form-row" style="margin-bottom:12px;align-items:flex-end;">
               <div class="field">
-                <label for="garmin-sync-input">Paste Shortcut Output (or enter manually)</label>
-                <input id="garmin-sync-input" class="input" type="text" placeholder="garmin:steps=8420&sleep=7.5&rhr=62&walk=35&hr=108&cals=185" />
+                <label for="garmin-sync-input">Paste Shortcut Output (any number or garmin: string)</label>
+                <input id="garmin-sync-input" class="input" type="text" placeholder="e.g., 4520 or garmin:steps=8420&rhr=62" />
               </div>
               <button class="btn btn-primary" id="garmin-apply-btn">Import Sync</button>
               <button class="btn btn-soft" id="garmin-clipboard-btn">⌚ Paste &amp; Sync</button>
-              <button class="btn btn-secondary" id="open-garmin-modal-health-btn">Shortcut Setup</button>
+              <button class="btn btn-secondary" id="open-garmin-modal-health-btn">Setup</button>
             </div>
-            <p style="font-size:0.8rem;color:var(--text-muted);">
-              Runs 100% privately on your iPhone — works inside your Home Screen app via clipboard paste or in Safari via link.
+
+            <div class="divider"></div>
+            <div style="font-size:0.78rem;font-weight:700;color:var(--text-muted);margin-bottom:8px;">Or Quick-Enter Directly From Your Garmin Watch:</div>
+            <div class="form-row" style="align-items:flex-end;margin-bottom:8px;">
+              <div class="field" style="min-width:90px;">
+                <label for="gm-steps">Steps</label>
+                <input id="gm-steps" class="input" type="number" placeholder="8420" />
+              </div>
+              <div class="field" style="min-width:85px;">
+                <label for="gm-rhr">Resting HR</label>
+                <input id="gm-rhr" class="input" type="number" placeholder="62" />
+              </div>
+              <div class="field" style="min-width:85px;">
+                <label for="gm-sleep">Sleep (hrs)</label>
+                <input id="gm-sleep" class="input" type="number" step="0.1" placeholder="7.5" />
+              </div>
+              <div class="field" style="min-width:85px;">
+                <label for="gm-walk">Walk (min)</label>
+                <input id="gm-walk" class="input" type="number" placeholder="35" />
+              </div>
+              <button class="btn btn-primary" id="gm-save-btn">Save</button>
+            </div>
+            <p style="font-size:0.78rem;color:var(--text-muted);">
+              100% private on your iPhone — never leaves your device.
             </p>
           </div>
 
